@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoDepth — Earth Science Vlogs</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --earth: #1a1207;
+    --deep: #0d1f2d;
+    --magma: #c94f2a;
+    --amber: #e8a838;
+    --stone: #8c7b6e;
+    --slate: #2e3d4f;
+    --cream: #f2ebe0;
+    --ice: #b8d4e8;
+    --moss: #4a6741;
+    --sand: #c9b99a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--earth);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 6vw;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 50%, #2e1a0a 0%, transparent 60%),
+      radial-gradient(ellipse 50% 80% at 10% 80%, #0d1f2d55 0%, transparent 60%),
+      linear-gradient(160deg, #0d1f2d 0%, #1a1207 40%, #2a1408 100%);
+  }
+
+  /* geological strata lines */
+  .strata {
+    position: absolute; inset: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .strata-line {
+    position: absolute; width: 200%; height: 2px;
+    left: -50%;
+    opacity: 0.07;
+    transform-origin: center;
+  }
+  .strata-line:nth-child(1) { top: 18%; background: var(--amber); transform: rotate(-3deg); opacity: 0.12; }
+  .strata-line:nth-child(2) { top: 31%; background: var(--stone); transform: rotate(-2deg); }
+  .strata-line:nth-child(3) { top: 47%; background: var(--sand); transform: rotate(-2.5deg); opacity: 0.09; }
+  .strata-line:nth-child(4) { top: 62%; background: var(--magma); transform: rotate(-2deg); opacity: 0.06; }
+  .strata-line:nth-child(5) { top: 76%; background: var(--amber); transform: rotate(-3deg); }
+  .strata-line:nth-child(6) { top: 88%; background: var(--stone); transform: rotate(-1.5deg); opacity: 0.05; }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.4rem;
+    position: relative;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 900;
+    line-height: 0.92;
+    position: relative;
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .hero-sub {
+    max-width: 480px;
+    margin-top: 1.8rem;
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--sand);
+    line-height: 1.7;
+    position: relative;
+    animation: fadeUp 0.9s 0.2s ease both;
+  }
+
+  .hero-cta {
+    margin-top: 2.8rem;
+    position: relative;
+    animation: fadeUp 0.9s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--magma);
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.9rem 2rem;
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: #d9602f; transform: translateY(-2px); }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  /* compass rose decoration */
+  .compass {
+    position: absolute;
+    right: 8vw;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(320px, 35vw);
+    height: min(320px, 35vw);
+    opacity: 0.12;
+    animation: spinSlow 60s linear infinite;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13, 18, 10, 0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(232, 168, 56, 0.15);
+    padding: 0 6vw;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--amber);
+    white-space: nowrap;
+    padding: 1rem 0;
+    letter-spacing: 0.02em;
+  }
+  .nav-logo span { color: var(--cream); font-weight: 400; font-style: italic; }
+
+  /* ── TABS ── */
+  .tabs-section {
+    padding: 4rem 6vw 6rem;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 2.5rem;
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 2px solid rgba(140, 123, 110, 0.2);
+    margin-bottom: 3rem;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 1.6rem;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--stone);
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn .tab-icon { font-size: 1.1rem; }
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active {
+    color: var(--amber);
+    border-bottom-color: var(--amber);
+    font-weight: 500;
+  }
+
+  /* ── VLOG GRID ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .vlog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .vlog-card {
+    background: #1f1610;
+    border: 1px solid rgba(140, 123, 110, 0.15);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    position: relative;
+  }
+  .vlog-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232, 168, 56, 0.4);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .card-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-thumb-inner {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    position: relative;
+  }
+
+  .play-btn {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.35);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .vlog-card:hover .play-btn { opacity: 1; }
+  .play-btn svg {
+    width: 52px; height: 52px;
+    fill: white;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+  }
+
+  .card-duration {
+    position: absolute;
+    bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.75);
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+  }
+
+  .card-body { padding: 1.2rem; }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.6rem;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-meta {
+    font-size: 0.8rem;
+    color: var(--stone);
+    display: flex;
+    gap: 1rem;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10, 8, 5, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #1f1610;
+    border: 1px solid rgba(232, 168, 56, 0.25);
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .modal-video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(232,168,56,0.3);
+    color: var(--cream);
+    width: 36px; height: 36px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: var(--magma); }
+
+  .modal-body { padding: 1.8rem; }
+  .modal-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .modal-meta {
+    font-size: 0.82rem;
+    color: var(--stone);
+    margin-bottom: 1.2rem;
+    display: flex; gap: 1.5rem;
+  }
+  .modal-desc {
+    font-size: 0.95rem;
+    color: var(--sand);
+    line-height: 1.75;
+  }
+
+  /* ── UPLOAD SECTION ── */
+  .upload-section {
+    padding: 4rem 6vw;
+    border-top: 1px solid rgba(140, 123, 110, 0.12);
+  }
+
+  .upload-card {
+    background: #1a1410;
+    border: 2px dashed rgba(232, 168, 56, 0.25);
+    padding: 3rem;
+    text-align: center;
+    transition: border-color 0.25s;
+    cursor: pointer;
+    max-width: 640px;
+    margin: 2rem auto 0;
+  }
+  .upload-card:hover { border-color: rgba(232, 168, 56, 0.5); }
+
+  .upload-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .upload-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  .upload-sub { font-size: 0.88rem; color: var(--stone); line-height: 1.6; }
+
+  .upload-form {
+    display: none;
+    padding: 2rem 0 0;
+    text-align: left;
+    gap: 1rem;
+    flex-direction: column;
+  }
+  .upload-form.show { display: flex; }
+
+  .form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 200px; }
+
+  label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  input, select, textarea {
+    background: #26190f;
+    border: 1px solid rgba(140,123,110,0.3);
+    color: var(--cream);
+    padding: 0.75rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+  select option { background: #1a1207; }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .btn-submit {
+    align-self: flex-start;
+    background: var(--amber);
+    color: var(--earth);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    transition: background 0.2s;
+  }
+  .btn-submit:hover { background: #f0bc55; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 6vw;
+    border-top: 1px solid rgba(140,123,110,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--amber);
+  }
+  .footer-copy {
+    font-size: 0.8rem;
+    color: var(--stone);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spinSlow {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+  }
+
+  /* ── THUMBNAIL COLORS ── */
+  .thumb-volcano { background: linear-gradient(135deg, #3d1008, #8b2500); }
+  .thumb-tectonic { background: linear-gradient(135deg, #1a2a3d, #2e4a6e); }
+  .thumb-mineral { background: linear-gradient(135deg, #2a1f35, #4a3060); }
+  .thumb-ocean { background: linear-gradient(135deg, #0d2030, #1a4a60); }
+  .thumb-glacial { background: linear-gradient(135deg, #1a2d3d, #3a6080); }
+  .thumb-earthquake { background: linear-gradient(135deg, #2d1a0a, #6a3010); }
+  .thumb-stratigraphy { background: linear-gradient(135deg, #2a1e10, #5a3a20); }
+  .thumb-fossil { background: linear-gradient(135deg, #1e2a1a, #3a5030); }
+  .thumb-soil { background: linear-gradient(135deg, #2a1a0a, #5a3515); }
+  .thumb-remote { background: linear-gradient(135deg, #0d1d2a, #1a3a4a); }
+
+  @media (max-width: 600px) {
+    .hero-title { font-size: 3rem; }
+    .compass { display: none; }
+    .tab-btn { padding: 0.8rem 1rem; font-size: 0.82rem; }
+    .upload-card { padding: 2rem 1rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="strata">
+    <div class="strata-line"></div><div class="strata-line"></div>
+    <div class="strata-line"></div><div class="strata-line"></div>
+    <div class="strata-line"></div><div class="strata-line"></div>
+  </div>
+
+  <!-- SVG Compass Rose -->
+  <svg class="compass" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#e8a838" stroke-width="1">
+    <circle cx="100" cy="100" r="90"/>
+    <circle cx="100" cy="100" r="70"/>
+    <circle cx="100" cy="100" r="8"/>
+    <line x1="100" y1="10" x2="100" y2="190"/>
+    <line x1="10" y1="100" x2="190" y2="100"/>
+    <line x1="27" y1="27" x2="173" y2="173"/>
+    <line x1="173" y1="27" x2="27" y2="173"/>
+    <polygon points="100,15 95,40 100,50 105,40" fill="#e8a838" stroke="none"/>
+    <polygon points="100,185 95,160 100,150 105,160" fill="#8c7b6e" stroke="none"/>
+    <text x="100" y="8" text-anchor="middle" fill="#e8a838" stroke="none" font-size="10" font-family="Space Mono, monospace">N</text>
+    <text x="100" y="198" text-anchor="middle" fill="#8c7b6e" stroke="none" font-size="9" font-family="Space Mono, monospace">S</text>
+    <text x="196" y="104" text-anchor="end" fill="#8c7b6e" stroke="none" font-size="9" font-family="Space Mono, monospace">E</text>
+    <text x="4" y="104" fill="#8c7b6e" stroke="none" font-size="9" font-family="Space Mono, monospace">W</text>
+  </svg>
+
+  <div class="hero-label">// Earth Science Video Journal</div>
+  <h1 class="hero-title">Geo<em>Depth</em></h1>
+  <p class="hero-sub">Dive below the surface. Explore volcanoes, tectonics, minerals, oceans, and the deep forces that shape our planet — one vlog at a time.</p>
+  <div class="hero-cta">
+    <a href="#vlogs" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      Explore Vlogs
+    </a>
+  </div>
+</section>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">Geo<span>Depth</span></div>
+</nav>
+
+<!-- ── TABS & VLOGS ── -->
+<section class="tabs-section" id="vlogs">
+  <div class="section-label">// Browse by Topic</div>
+
+  <div class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="volcanoes" role="tab"><span class="tab-icon">🌋</span> Volcanology</button>
+    <button class="tab-btn" data-tab="tectonics" role="tab"><span class="tab-icon">🗺️</span> Plate Tectonics</button>
+    <button class="tab-btn" data-tab="minerals" role="tab"><span class="tab-icon">💎</span> Mineralogy</button>
+    <button class="tab-btn" data-tab="oceans" role="tab"><span class="tab-icon">🌊</span> Oceanography</button>
+    <button class="tab-btn" data-tab="glaciers" role="tab"><span class="tab-icon">🧊</span> Glaciology</button>
+    <button class="tab-btn" data-tab="seismology" role="tab"><span class="tab-icon">📡</span> Seismology</button>
+    <button class="tab-btn" data-tab="stratigraphy" role="tab"><span class="tab-icon">🪨</span> Stratigraphy</button>
+    <button class="tab-btn" data-tab="paleontology" role="tab"><span class="tab-icon">🦴</span> Paleontology</button>
+  </div>
+
+  <!-- VOLCANOLOGY -->
+  <div class="tab-panel active" id="tab-volcanoes">
+    <div class="vlog-grid" id="grid-volcanoes"></div>
+  </div>
+  <!-- TECTONICS -->
+  <div class="tab-panel" id="tab-tectonics">
+    <div class="vlog-grid" id="grid-tectonics"></div>
+  </div>
+  <!-- MINERALS -->
+  <div class="tab-panel" id="tab-minerals">
+    <div class="vlog-grid" id="grid-minerals"></div>
+  </div>
+  <!-- OCEANS -->
+  <div class="tab-panel" id="tab-oceans">
+    <div class="vlog-grid" id="grid-oceans"></div>
+  </div>
+  <!-- GLACIERS -->
+  <div class="tab-panel" id="tab-glaciers">
+    <div class="vlog-grid" id="grid-glaciers"></div>
+  </div>
+  <!-- SEISMOLOGY -->
+  <div class="tab-panel" id="tab-seismology">
+    <div class="vlog-grid" id="grid-seismology"></div>
+  </div>
+  <!-- STRATIGRAPHY -->
+  <div class="tab-panel" id="tab-stratigraphy">
+    <div class="vlog-grid" id="grid-stratigraphy"></div>
+  </div>
+  <!-- PALEONTOLOGY -->
+  <div class="tab-panel" id="tab-paleontology">
+    <div class="vlog-grid" id="grid-paleontology"></div>
+  </div>
+</section>
+
+<!-- ── UPLOAD ── -->
+<section class="upload-section">
+  <div class="section-label">// Add Your Vlog</div>
+  <div class="upload-card" id="uploadToggle">
+    <div class="upload-icon">📹</div>
+    <div class="upload-title">Post a New Vlog</div>
+    <div class="upload-sub">Click to fill in your vlog details and add it to the right topic tab.</div>
+  </div>
+  <form class="upload-form" id="uploadForm">
+    <div class="form-row">
+      <div class="form-group" style="flex:2">
+        <label for="vlogTitle">Vlog Title</label>
+        <input type="text" id="vlogTitle" placeholder="e.g. Inside Kilauea's Lava Lake">
+      </div>
+      <div class="form-group">
+        <label for="vlogDuration">Duration</label>
+        <input type="text" id="vlogDuration" placeholder="e.g. 12:34">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="vlogTopic">Topic Tab</label>
+        <select id="vlogTopic">
+          <option value="volcanoes">🌋 Volcanology</option>
+          <option value="tectonics">🗺️ Plate Tectonics</option>
+          <option value="minerals">💎 Mineralogy</option>
+          <option value="oceans">🌊 Oceanography</option>
+          <option value="glaciers">🧊 Glaciology</option>
+          <option value="seismology">📡 Seismology</option>
+          <option value="stratigraphy">🪨 Stratigraphy</option>
+          <option value="paleontology">🦴 Paleontology</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="vlogAuthor">Author / Channel</label>
+        <input type="text" id="vlogAuthor" placeholder="e.g. Dr. Lava Science">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="vlogDesc">Description</label>
+      <textarea id="vlogDesc" placeholder="What will viewers learn in this vlog?"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="vlogEmoji">Thumbnail Emoji</label>
+      <input type="text" id="vlogEmoji" placeholder="e.g. 🌋" maxlength="4">
+    </div>
+    <button type="button" class="btn-submit" id="addVlogBtn">Add Vlog →</button>
+  </form>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">GeoDepth</div>
+  <div class="footer-copy">// Earth Science Video Journal</div>
+</footer>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-video" id="modalThumb"></div>
+    <div class="modal-body">
+      <div class="modal-tag" id="modalTag"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const VLOGS = {
+  volcanoes: [
+    { title: "Inside Kilauea's Lava Lake", emoji: "🌋", thumb: "thumb-volcano", duration: "18:42", author: "Dr. Lava Science", date: "May 2026", desc: "We trek to the edge of Kilauea's summit caldera and document the hypnotic movements of one of Earth's most active lava lakes, explaining the magma chamber dynamics behind it." },
+    { title: "Supervolcanoes: Yellowstone's Hidden Threat", emoji: "🔥", thumb: "thumb-volcano", duration: "24:15", author: "GeoDepth Lab", date: "Apr 2026", desc: "A deep dive into the caldera system beneath Yellowstone — how scientists monitor it, what an eruption would mean, and why it's not the doomsday scenario the media portrays." },
+    { title: "Pillow Lava on the Ocean Floor", emoji: "🫧", thumb: "thumb-volcano", duration: "11:08", author: "Deep Earth Films", date: "Mar 2026", desc: "Submarine volcanoes form distinctive pillow-shaped lava formations. We join a ROV dive to witness them forming in real time along the Mid-Atlantic Ridge." },
+  ],
+  tectonics: [
+    { title: "The Day Pangaea Broke Apart", emoji: "🗺️", thumb: "thumb-tectonic", duration: "22:30", author: "GeoDepth Lab", date: "May 2026", desc: "An animated and field-based journey through 200 million years of continental drift, from Pangaea's fracture to the modern ocean basins we see today." },
+    { title: "Subduction Zones: Where Plates Collide", emoji: "⛰️", thumb: "thumb-tectonic", duration: "17:55", author: "Tectonic Tales", date: "Apr 2026", desc: "We visit the Cascadia Subduction Zone on the Pacific Northwest coast to explain why this region is one of the most seismically dangerous areas in North America." },
+    { title: "Transform Faults & the San Andreas", emoji: "🪨", thumb: "thumb-tectonic", duration: "14:20", author: "Dr. Lava Science", date: "Feb 2026", desc: "Walking the length of the San Andreas Fault to understand how transform boundaries create lateral motion, earthquakes, and bizarre geological offsets in the landscape." },
+  ],
+  minerals: [
+    { title: "Growing Crystals in a Volcanic Vein", emoji: "💎", thumb: "thumb-mineral", duration: "16:44", author: "Crystal Earth", date: "May 2026", desc: "Inside a pegmatite vein in Brazil, some of the world's largest crystals have grown over millions of years. We examine the chemistry that drives their extraordinary size." },
+    { title: "Identifying Rocks in the Field", emoji: "🔬", thumb: "thumb-mineral", duration: "20:10", author: "GeoDepth Lab", date: "Mar 2026", desc: "A field guide vlog: how to use hand lenses, streak plates, and hardness tests to identify common minerals you'll encounter on any geological excursion." },
+    { title: "Rare Earth Elements & the Modern World", emoji: "⚡", thumb: "thumb-mineral", duration: "19:33", author: "Resource Geo", date: "Jan 2026", desc: "Rare earth elements power your phone, electric car, and wind turbines. Where do they form geologically, and what does mining them look like?" },
+  ],
+  oceans: [
+    { title: "Hydrothermal Vents: Life at the Abyss", emoji: "🌊", thumb: "thumb-ocean", duration: "25:14", author: "Deep Earth Films", date: "May 2026", desc: "ROV footage from 2,400 metres depth at the black smoker vents of the East Pacific Rise. We explore the unique mineralogy and chemosynthetic ecosystems thriving in total darkness." },
+    { title: "Ocean Sediment Cores: Reading Deep Time", emoji: "📜", thumb: "thumb-ocean", duration: "13:47", author: "GeoDepth Lab", date: "Apr 2026", desc: "How a cylinder of mud pulled from the seafloor contains a 100,000-year climate archive. We visit the IODP core repository and walk through reading the layers." },
+  ],
+  glaciers: [
+    { title: "Inside a Glacier: Blue Ice Caves of Iceland", emoji: "🧊", thumb: "thumb-glacial", duration: "21:05", author: "Ice & Earth", date: "May 2026", desc: "Descending into the englacial tunnels of Vatnajökull, we examine how glacial flow compresses air bubbles out of ice, creating the electric blue colour visible in ice caves." },
+    { title: "Moraines: How Glaciers Leave Their Mark", emoji: "🏔️", thumb: "thumb-glacial", duration: "14:50", author: "GeoDepth Lab", date: "Mar 2026", desc: "Terminal, lateral, and medial moraines tell us exactly where ancient glaciers once stood. A field vlog through the Alps tracing the last ice age's reach." },
+  ],
+  seismology: [
+    { title: "How Seismometers Work", emoji: "📡", thumb: "thumb-earthquake", duration: "12:22", author: "Wave Science", date: "May 2026", desc: "Inside a seismic monitoring station, we open up a broadband seismometer and show how it detects ground motion less than a nanometre — and can 'hear' earthquakes on the other side of the planet." },
+    { title: "The Anatomy of a Major Earthquake", emoji: "💥", thumb: "thumb-earthquake", duration: "23:00", author: "GeoDepth Lab", date: "Feb 2026", desc: "From fault rupture to seismic waves to surface shaking — a step-by-step breakdown of what happens during a magnitude 7+ earthquake using real waveform data." },
+  ],
+  stratigraphy: [
+    { title: "Reading the Grand Canyon's Layers", emoji: "🪨", thumb: "thumb-stratigraphy", duration: "28:30", author: "Layer by Layer", date: "Apr 2026", desc: "Standing at the rim of the Grand Canyon, we descend through 1.8 billion years of Earth history, interpreting each sedimentary layer as a chapter in the planet's story." },
+    { title: "What is the Golden Spike?", emoji: "📍", thumb: "thumb-stratigraphy", duration: "10:15", author: "GeoDepth Lab", date: "Jan 2026", desc: "The GSSP — Global Boundary Stratotype Section and Point — is the physical rock location that defines a geological time boundary. We visit one and explain the process." },
+  ],
+  paleontology: [
+    { title: "Finding Trilobites in the Welsh Shales", emoji: "🦴", thumb: "thumb-fossil", duration: "15:40", author: "Fossil Field", date: "May 2026", desc: "A hands-on fossil hunt in Ordovician rocks of Wales, where trilobites — the dominant arthropods of the ancient seas — are found in remarkable abundance." },
+    { title: "How Fossils Form: Permineralisation", emoji: "🪨", thumb: "thumb-fossil", duration: "11:55", author: "GeoDepth Lab", date: "Mar 2026", desc: "Most animals never become fossils. We break down the rare conditions needed for preservation — permineralisation, amber trapping, tar seeps — with stunning specimen examples." },
+  ],
+};
+
+const tagLabels = {
+  volcanoes: "🌋 Volcanology",
+  tectonics: "🗺️ Plate Tectonics",
+  minerals: "💎 Mineralogy",
+  oceans: "🌊 Oceanography",
+  glaciers: "🧊 Glaciology",
+  seismology: "📡 Seismology",
+  stratigraphy: "🪨 Stratigraphy",
+  paleontology: "🦴 Paleontology",
+};
+
+function buildCard(vlog, topic) {
+  const card = document.createElement('div');
+  card.className = 'vlog-card';
+  card.innerHTML = `
+    <div class="card-thumb">
+      <div class="card-thumb-inner ${vlog.thumb}">${vlog.emoji}</div>
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="card-duration">${vlog.duration}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-tag">${tagLabels[topic]}</div>
+      <div class="card-title">${vlog.title}</div>
+      <div class="card-meta">
+        <span>${vlog.author}</span>
+        <span>${vlog.date}</span>
+        <span>${vlog.duration}</span>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => openModal(vlog, topic));
+  return card;
+}
+
+function renderGrids() {
+  for (const [topic, vlogs] of Object.entries(VLOGS)) {
+    const grid = document.getElementById('grid-' + topic);
+    if (!grid) continue;
+    grid.innerHTML = '';
+    vlogs.forEach(v => grid.appendChild(buildCard(v, topic)));
+  }
+}
+
+renderGrids();
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById('tab-' + btn.dataset.tab);
+    if (panel) panel.classList.add('active');
+  });
+});
+
+// Modal
+function openModal(vlog, topic) {
+  document.getElementById('modalThumb').className = 'modal-video ' + vlog.thumb;
+  document.getElementById('modalThumb').textContent = vlog.emoji;
+  document.getElementById('modalTag').textContent = tagLabels[topic];
+  document.getElementById('modalTitle').textContent = vlog.title;
+  document.getElementById('modalMeta').innerHTML = `<span>By ${vlog.author}</span><span>${vlog.date}</span><span>⏱ ${vlog.duration}</span>`;
+  document.getElementById('modalDesc').textContent = vlog.desc;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.remove('open');
+});
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('open');
+});
+
+// Upload
+document.getElementById('uploadToggle').addEventListener('click', () => {
+  const form = document.getElementById('uploadForm');
+  form.classList.toggle('show');
+  document.getElementById('uploadToggle').style.display = form.classList.contains('show') ? 'none' : 'block';
+});
+
+document.getElementById('addVlogBtn').addEventListener('click', () => {
+  const title = document.getElementById('vlogTitle').value.trim();
+  const topic = document.getElementById('vlogTopic').value;
+  const author = document.getElementById('vlogAuthor').value.trim() || 'Anonymous';
+  const desc = document.getElementById('vlogDesc').value.trim() || 'No description provided.';
+  const duration = document.getElementById('vlogDuration').value.trim() || '0:00';
+  const emoji = document.getElementById('vlogEmoji').value.trim() || '🌍';
+  if (!title) { alert('Please enter a vlog title.'); return; }
+
+  const thumbMap = {
+    volcanoes: 'thumb-volcano', tectonics: 'thumb-tectonic', minerals: 'thumb-mineral',
+    oceans: 'thumb-ocean', glaciers: 'thumb-glacial', seismology: 'thumb-earthquake',
+    stratigraphy: 'thumb-stratigraphy', paleontology: 'thumb-fossil',
+  };
+
+  const newVlog = {
+    title, emoji, thumb: thumbMap[topic] || 'thumb-volcano',
+    duration, author, date: 'Added now', desc,
+  };
+
+  VLOGS[topic].unshift(newVlog);
+  const grid = document.getElementById('grid-' + topic);
+  grid.insertBefore(buildCard(newVlog, topic), grid.firstChild);
+
+  // switch to that tab
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === topic);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + topic).classList.add('active');
+
+  document.getElementById('uploadForm').classList.remove('show');
+  document.getElementById('uploadToggle').style.display = 'block';
+  ['vlogTitle','vlogAuthor','vlogDesc','vlogDuration','vlogEmoji'].forEach(id => document.getElementById(id).value = '');
+
+  document.getElementById('vlogs').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
